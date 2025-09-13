@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><title>Admin — AANAYA</title>
+<style>body{font-family:Arial;padding:24px;background:#f8fafc} input,textarea{width:100%;padding:8px;margin:6px 0} .card{background:white;padding:12px;border-radius:8px;margin-bottom:12px}</style>
+</head><body>
+  <h1>Admin — Products (Demo)</h1>
+  <div id="list"></div>
+  <h2>Add Product</h2>
+  <input id="name" placeholder="Name" />
+  <input id="price" placeholder="Price (₹)" />
+  <input id="image" placeholder="Image URL" />
+  <textarea id="desc" placeholder="Description"></textarea>
+  <button onclick="add()">Add</button>
+<script>
+async function load(){ const res=await fetch('/api/products'); const ps=await res.json(); const root=document.getElementById('list'); root.innerHTML=''; ps.forEach(p=>{ const d=document.createElement('div'); d.className='card'; d.innerHTML=`<strong>${p.name}</strong> — ₹${p.price}<div style="font-size:13px;color:#374151">${p.description||''}</div>`; root.appendChild(d); }); }
+async function add(){ const name=document.getElementById('name').value; const price=Number(document.getElementById('price').value); const image=document.getElementById('image').value; const desc=document.getElementById('desc').value; if(!name||!price) return alert('name & price'); const res=await fetch('/api/admin/products',{method:'POST',headers:{'Content-Type':'application/json'},body: JSON.stringify({name,price,images:[image],description:desc})}); if(res.ok) { alert('added'); load(); } else alert('failed'); }
+load();
+</script>
+</body></html>

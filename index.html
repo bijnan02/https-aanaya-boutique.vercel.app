@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AANAYA BOUTIQUE</title>
+  <style>
+    body { font-family: system-ui, Arial; margin:0; padding:0; background:#f8fafc; color:#0f172a; }
+    header { background:#111827; color:white; padding:18px 24px; display:flex; align-items:center; justify-content:space-between;}
+    .logo { font-weight:700; font-size:20px; }
+    .container { padding:24px; max-width:1100px; margin:0 auto; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+    .card { background:white; border-radius:8px; padding:12px; box-shadow:0 2px 6px rgba(2,6,23,0.06); }
+    .card img { width:100%; height:200px; object-fit:cover; border-radius:6px; }
+    .price { font-weight:700; }
+    nav a { color: #d1d5db; margin-left:12px; text-decoration:none; }
+    footer { text-align:center; padding:20px; color:#6b7280; }
+    .btn { background:#0ea5a4; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">AANAYA BOUTIQUE</div>
+    <nav>
+      <a href="index.html">Shop</a>
+      <a href="cart.html">Cart</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h1>Beautiful Sarees — Shop in INR (₹)</h1>
+    <div id="products" class="grid"></div>
+  </div>
+
+  <footer>© AANAYA BOUTIQUE</footer>
+
+  <script>
+    async function loadProducts(){
+      try{
+        const res = await fetch('/api/products');
+        const prods = await res.json();
+        const root = document.getElementById('products');
+        root.innerHTML = '';
+        prods.forEach(p => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = `
+            <img src="${p.images && p.images[0] ? p.images[0] : 'https://via.placeholder.com/400x300'}" alt="${p.name}" />
+            <h3>${p.name}</h3>
+            <p class="price">₹${p.price}</p>
+            <p style="font-size:13px;color:#374151">${p.description||''}</p>
+            <div style="margin-top:8px;"><button class="btn" onclick='addToCart("${p.id}")'>Add to cart</button></div>
+          `;
+          root.appendChild(el);
+        });
+      }catch(e){ document.getElementById('products').innerText = 'Failed to load products.'; }
+    }
+
+    function addToCart(id){
+      const cart = JSON.parse(localStorage.getItem('aanaya_cart')||'[]');
+      cart.push(id);
+      localStorage.setItem('aanaya_cart', JSON.stringify(cart));
+      alert('Added to cart');
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
